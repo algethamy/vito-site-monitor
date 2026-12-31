@@ -19,6 +19,9 @@ use Illuminate\Support\Facades\Route;
 
 class Plugin extends AbstractPlugin
 {
+    /** Vito from 4.4 on. */
+    private const string NAVIGATION_ITEM = 'App\\Plugins\\RegisterNavigationItem';
+
     public const string VIEW_NAMESPACE = 'site-monitor';
 
     public const string FEATURE = 'site-monitor';
@@ -39,6 +42,7 @@ class Plugin extends AbstractPlugin
         }
 
         $this->registerRoutes();
+        $this->registerNavigation();
         $this->registerFeatures();
         $this->registerSchedule();
     }
@@ -56,6 +60,33 @@ class Plugin extends AbstractPlugin
     public function uninstall(): void
     {
         app(SchemaManager::class)->uninstall();
+    }
+
+    /**
+     * Whether Vito lists plugin entries in its own navigation (from 4.4 on). Up to 4.3 the navigation script adds the
+     * entries itself.
+     */
+    public static function hasNativeNavigation(): bool
+    {
+        return class_exists(self::NAVIGATION_ITEM);
+    }
+
+    /**
+     * The entry "Site Monitor" in Vito's main navigation, after the other plugins' entries. It leads to the plugin's own page; the navigation script adds its icon, the number of sites that are down and opens the page inside Vito's layout instead.
+     */
+    private function registerNavigation(): void
+    {
+        if (! self::hasNativeNavigation() || ! config('site-monitor.vito_navigation', true)) {
+            return;
+        }
+
+        $item = self::NAVIGATION_ITEM;
+        // Vito starts its plugins anew with an empty list, but a plugin that is started twice must not fail.
+        $registered = $item::get();
+
+        if (! array_key_exists('site-monitor', $registered)) {
+            $item::make('site-monitor')->label('Site Monitor')->url('/'.Urls::PREFIX)->icon('activity')->order(190)->register();
+        }
     }
 
     private function registerRoutes(): void

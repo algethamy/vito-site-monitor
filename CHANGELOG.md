@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.3
+
+- Vito 4.4: the entry "Site Monitor" is Vito's own navigation entry; the plugin no longer builds it from Vito's
+  markup. It keeps its icon and the number of sites that are down and still opens the page inside Vito's layout. Up
+  to Vito 4.3 nothing changes.
+- Tested against Vito 4.3.0, 4.4.0 and the 4.x branch.
+
 ## 0.1.2
 
 - A status code that is accepted for a site is accepted from the server behind its CDN as well. A site that shows

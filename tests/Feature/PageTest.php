@@ -5,6 +5,7 @@ use App\Models\Project;
 use App\Models\Server;
 use App\Models\Site;
 use App\Models\User;
+use App\Plugins\RegisterNavigationItem;
 use App\Vito\Plugins\Wrklst\VitoSiteMonitor\Checks\Resolver;
 use App\Vito\Plugins\Wrklst\VitoSiteMonitor\Checks\Transport;
 use App\Vito\Plugins\Wrklst\VitoSiteMonitor\Database\SchemaManager;
@@ -301,6 +302,29 @@ test('the navigation script goes on the pages of vito, not on the page itself, a
     config(['site-monitor.vito_navigation' => false]);
     expect((string) $this->get('/servers')->getContent())->not->toContain(InjectNavigation::MARKER)
         ->and(Urls::inVito())->toBe(Urls::index());
+});
+
+test('from vito 4.4 on the entry is in vito\'s own navigation, and the script only adds to it', function (): void {
+    $page = $this->get('/servers')->assertOk()->assertSee('data-page="/'.Urls::PREFIX.'"', false);
+
+    if (! Plugin::hasNativeNavigation()) {
+        $page->assertDontSee('data-native', false);
+
+        return;
+    }
+
+    $page->assertSee('data-native', false);
+    $item = RegisterNavigationItem::get()[Plugin::FEATURE];
+    expect($item)->toMatchArray(['label' => 'Site Monitor', 'url' => '/'.Urls::PREFIX, 'icon' => 'activity', 'order' => 190, 'location' => 'main']);
+
+    // Started again, it neither fails nor adds a second entry.
+    (new Plugin)->boot();
+    expect(array_keys(RegisterNavigationItem::get()))->toBe([Plugin::FEATURE]);
+
+    // Switched off, there is no entry.
+    config([RegisterNavigationItem::CONFIG_KEY => [], 'site-monitor.vito_navigation' => false]);
+    (new Plugin)->boot();
+    expect(RegisterNavigationItem::get())->toBe([]);
 });
 
 test('the number in the navigation is the number of sites that are down', function (): void {

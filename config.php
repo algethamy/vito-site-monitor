@@ -50,9 +50,10 @@ return [
     'keep_checks_days' => 30,
     'keep_events_days' => 365,
 
-    // Whether the page gets an entry in Vito's main navigation and opens inside Vito's layout. Vito has no hook
-    // for this, so a small script is added to its pages. Set to false to keep Vito's pages untouched; the page
-    // stays reachable at /site-monitor and from the Features of every server.
+    // Whether the page gets an entry in Vito's main navigation and opens inside Vito's layout. From Vito 4.4 on the
+    // entry is Vito's own; a small script added to its pages shows the number and the frame (up to 4.3 it adds the
+    // entry, too). Set to false for neither; the page stays reachable at /site-monitor and from the Features of
+    // every server.
     'vito_navigation' => true,
 
     // Whether uninstalling the plugin also drops its tables, the history included.

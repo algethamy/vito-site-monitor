@@ -80,8 +80,10 @@ The domain points straight at the server, so it is the server that fails.
 ## Where it is
 
 - **In Vito's main navigation**, as an entry "Site Monitor" after "Sites", with the number of sites that are down.
-  It opens inside Vito's layout. Vito has no hook for plugins to add navigation, so a small script is added to
-  Vito's pages for this; set `site-monitor.vito_navigation` to `false` to keep Vito's pages untouched.
+  It opens inside Vito's layout. From Vito 4.4 on the entry is Vito's own (the plugin registers it); a small script
+  added to Vito's pages puts the number and the plugin's icon on it and shows the page in a frame. Up to Vito 4.3,
+  which has no place for plugins in the navigation, the script adds the entry itself. Set
+  `site-monitor.vito_navigation` to `false` for neither.
 - **At `/site-monitor`**, the same page on its own.
 - **In the Features of every server**, as "Site Monitor → Open".
 
@@ -290,9 +292,9 @@ User-Agent.
 - **A message is not retried by the plugin.** It is handed to Vito's notification channels once; if a channel fails
   to deliver, that is Vito's queue to look at. The page shows the state either way.
 - **Changing the interval** moves the second of every site. The history is by hour and does not care.
-- The entry in Vito's navigation relies on Vito's markup and silently does nothing when that changes; the page
-  stays reachable at `/site-monitor`.
-- Tested against Vito 4.3.0 and the 4.x branch. The plugin uses Vito's models, policies, notifier and the way
+- Up to Vito 4.3 the entry in Vito's navigation relies on Vito's markup and silently does nothing when that changes;
+  the page stays reachable at `/site-monitor`.
+- Tested against Vito 4.3.0, 4.4.0 and the 4.x branch. The plugin uses Vito's models, policies, notifier and the way
   plugins add routes and schedules, which are not a public interface.
 
 ## Development
@@ -302,7 +304,7 @@ installs the plugin into it and runs what the GitHub workflow runs: code style, 
 check with cached routes and configuration, as Vito runs in production.
 
 ```sh
-bin/ci                  # against Vito 4.3.0
+bin/ci                  # against Vito 4.4.0
 VITO_REF=4.x bin/ci     # against the moving release branch
 bin/fix                 # apply the code style
 ```
