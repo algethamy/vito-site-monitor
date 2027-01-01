@@ -243,6 +243,26 @@ test('a site whose name resolves to an internal address that is no server of vit
         ->and($monitor->last_reason)->toBe(Result::BLOCKED);
 })->with(['127.0.0.1', '10.1.2.3', '169.254.169.254', '192.168.0.1', '::1', '0.0.0.0']);
 
+test('the first eligible load balancer IP is pinned for the configured hostname', function (string $address): void {
+    config(['site-monitor.load_balancer_ips' => ['shop.example' => ['10.1.2.3', '10.1.2.4', 'fd00::5']]]);
+    app(SiteSettings::class)->apply($this->monitor, ['origin_check' => false]);
+    $this->dns->hosts['shop.example'] = ['10.1.2.9', $address];
+
+    expect(smCheck($this->monitor)->last_ok)->toBeTrue()
+        ->and($this->web->asked())->toBe(['https://shop.example/ @ '.$address]);
+})->with(['10.1.2.3', '10.1.2.4', 'fd00::5']);
+
+test('load balancer IPs are scoped to one name and cannot authorize local destinations', function (string $address): void {
+    config(['site-monitor.load_balancer_ips' => [
+        'staging.example' => ['10.1.2.9'],
+        'shop.example' => ['10.1.2.0/24', '127.0.0.1', '169.254.169.254', '::1', 'fe80::1', '::ffff:127.0.0.1'],
+    ]]);
+    $this->dns->hosts['shop.example'] = [$address];
+
+    expect(smCheck($this->monitor)->last_reason)->toBe(Result::BLOCKED)
+        ->and($this->web->calls)->toBeEmpty();
+})->with(['10.1.2.9', '127.0.0.1', '169.254.169.254', '::1', 'fe80::1', '::ffff:127.0.0.1']);
+
 test('a server of vito in a private network is requested, and a server record that names this machine is not', function (): void {
     $this->server->update(['ip' => '10.20.0.5']);
     $this->dns->hosts['shop.example'] = ['10.20.0.5'];
